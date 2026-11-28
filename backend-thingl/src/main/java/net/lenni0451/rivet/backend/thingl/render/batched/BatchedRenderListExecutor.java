@@ -30,7 +30,11 @@ public class BatchedRenderListExecutor extends RenderListExecutor {
 
     @Override
     public void renderList(final Renderer renderer, final RenderList renderList) {
-        this.renderLayers((ThinGLRenderer) renderer, BatchedRenderListBuilder.build(renderList, CUSTOM_MODIFIER_HANDLER));
+        this.renderLayers((ThinGLRenderer) renderer, this.buildLayers(renderList));
+    }
+
+    public BatchedRenderListBuilder.Layers buildLayers(final RenderList renderList) {
+        return BatchedRenderListBuilder.build(renderList, CUSTOM_MODIFIER_HANDLER);
     }
 
     public void renderLayers(final ThinGLRenderer renderer, final List<BatchedRenderListBuilder.Layer> layers) {
