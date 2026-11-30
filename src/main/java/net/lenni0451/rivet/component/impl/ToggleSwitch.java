@@ -27,8 +27,6 @@ public class ToggleSwitch extends Component {
 
     @Getter
     private final BooleanProperty toggled;
-    private boolean hovered = false;
-    private boolean pressed = false;
 
     @Getter
     private final ThemeOption<Corners> cornerRadius = new ThemeOption<>(this, Theme.ToggleSwitch.CORNER_RADIUS);
@@ -117,7 +115,7 @@ public class ToggleSwitch extends Component {
     }
 
     private VisualState visualState() {
-        return VisualState.get(this.toggled.get(), this.disabled().get(), this.hovered);
+        return VisualState.get(this.toggled.get(), this.disabled().get(), this.hovered());
     }
 
     @Override
@@ -211,30 +209,8 @@ public class ToggleSwitch extends Component {
     }
 
     @Override
-    protected void onRemovedInternal() {
-        this.hovered = false;
-        this.pressed = false;
-    }
-
-    @Override
-    protected void onDisabledInternal() {
-        this.onRemovedInternal();
-    }
-
-    @Override
-    protected void onMouseEnterInternal() {
-        this.hovered = true;
-    }
-
-    @Override
-    protected void onMouseLeaveInternal() {
-        this.hovered = false;
-    }
-
-    @Override
     protected boolean onMouseDownInternal(final MouseButtonEvent event, final Size size) {
         if (event.button().equals(MouseButton.LEFT)) {
-            this.pressed = true;
             if (this.toggleOn.get().equals(ClickOn.DOWN) || this.toggleOn.get().equals(ClickOn.BOTH)) {
                 this.toggled.update(t -> !t);
             }
@@ -245,9 +221,7 @@ public class ToggleSwitch extends Component {
     @Override
     protected boolean onMouseUpInternal(final MouseButtonEvent event, final Size size) {
         if (event.button().equals(MouseButton.LEFT)) {
-            boolean wasPressed = this.pressed;
-            this.pressed = false;
-            if (this.hovered && wasPressed && (this.toggleOn.get().equals(ClickOn.UP) || this.toggleOn.get().equals(ClickOn.BOTH))) {
+            if (this.hovered() && this.pressed(MouseButton.LEFT) && (this.toggleOn.get().equals(ClickOn.UP) || this.toggleOn.get().equals(ClickOn.BOTH))) {
                 this.toggled.update(t -> !t);
             }
         }

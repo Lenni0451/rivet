@@ -36,7 +36,6 @@ public class TabBackground extends Component {
     private final ThemeOption<AnimationConfig> hoverAnimationConfig = new ThemeOption<>(this, Theme.Tab.HOVER_ANIMATION);
     private final ThemeOption<AnimationConfig> activeAnimationConfig = new ThemeOption<>(this, Theme.Tab.ACTIVE_ANIMATION);
     private final ThemeOption<ClickOn> selectOn = new ThemeOption<>(this, Theme.Tab.SELECT_ON);
-    private boolean hovered = false;
     private boolean active = false;
 
     private StateTransition<Color, State> backgroundColor;
@@ -60,7 +59,7 @@ public class TabBackground extends Component {
         if (this.active) {
             return State.ACTIVE;
         } else {
-            return this.hovered ? State.HOVERED : State.INACTIVE;
+            return this.hovered() ? State.HOVERED : State.INACTIVE;
         }
     }
 
@@ -103,26 +102,6 @@ public class TabBackground extends Component {
     }
 
     @Override
-    protected void onRemovedInternal() {
-        this.hovered = false;
-    }
-
-    @Override
-    protected void onDisabledInternal() {
-        this.hovered = false;
-    }
-
-    @Override
-    protected void onMouseEnterInternal() {
-        this.hovered = true;
-    }
-
-    @Override
-    protected void onMouseLeaveInternal() {
-        this.hovered = false;
-    }
-
-    @Override
     protected boolean onMouseDownInternal(final MouseButtonEvent event, final Size size) {
         if (!this.active && event.button().equals(MouseButton.LEFT)) {
             if (this.selectOn.get().equals(ClickOn.DOWN) || this.selectOn.get().equals(ClickOn.BOTH)) {
@@ -135,7 +114,7 @@ public class TabBackground extends Component {
 
     @Override
     protected boolean onMouseUpInternal(final MouseButtonEvent event, final Size size) {
-        if (!this.active && this.hovered && event.button().equals(MouseButton.LEFT)) {
+        if (!this.active && this.hovered() && event.button().equals(MouseButton.LEFT)) {
             if (this.selectOn.get().equals(ClickOn.UP) || this.selectOn.get().equals(ClickOn.BOTH)) {
                 this.clickListener.run();
                 this.active = true;

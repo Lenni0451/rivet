@@ -44,7 +44,6 @@ public class DragNumberInput extends ParentContainer {
     private final DoubleProperty value;
 
     private boolean dragging = false;
-    private boolean hovered = false;
     private float mouseDownX = 0;
     private float mouseDownY = 0;
     private double dragStartValue = 0;
@@ -174,7 +173,7 @@ public class DragNumberInput extends ParentContainer {
         } else if (this.dragging) {
             return State.DRAGGED;
         } else {
-            return this.hovered ? State.HOVERED : State.INACTIVE;
+            return this.hovered() ? State.HOVERED : State.INACTIVE;
         }
     }
 
@@ -229,14 +228,12 @@ public class DragNumberInput extends ParentContainer {
     protected void onRemovedInternal() {
         super.onRemovedInternal();
         this.dragging = false;
-        this.hovered = false;
     }
 
     @Override
     protected void onDisabledInternal() {
         super.onDisabledInternal();
         this.dragging = false;
-        this.hovered = false;
     }
 
     @Override
@@ -245,17 +242,6 @@ public class DragNumberInput extends ParentContainer {
         if (this.updatedLabel != null) {
             this.updatedLabel.invalidateCache(this.value.get());
         }
-    }
-
-    @Override
-    protected void onMouseEnterInternal() {
-        this.hovered = true;
-    }
-
-    @Override
-    protected void onMouseLeaveInternal() {
-        super.onMouseLeaveInternal();
-        this.hovered = false;
     }
 
     @Override

@@ -15,6 +15,7 @@ import net.lenni0451.rivet.event.listener.NullaryVoidListener;
 import net.lenni0451.rivet.event.listener.ReturnableListener;
 import net.lenni0451.rivet.input.keyboard.CharEvent;
 import net.lenni0451.rivet.input.keyboard.KeyEvent;
+import net.lenni0451.rivet.input.mouse.MouseButton;
 import net.lenni0451.rivet.input.mouse.MouseButtonEvent;
 import net.lenni0451.rivet.input.mouse.MouseMoveEvent;
 import net.lenni0451.rivet.input.mouse.MouseScrollEvent;
@@ -24,7 +25,10 @@ import net.lenni0451.rivet.math.Size;
 import net.lenni0451.rivet.property.BooleanProperty;
 
 import javax.annotation.Nullable;
+import java.util.Collections;
+import java.util.EnumSet;
 import java.util.Objects;
+import java.util.Set;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.BiConsumer;
 import java.util.function.BooleanSupplier;
@@ -50,6 +54,10 @@ public abstract class Component {
     private final BooleanProperty disabled = new BooleanProperty(false);
     @Getter
     private final BooleanProperty acceptsTextInput = new BooleanProperty(false);
+
+    @Getter
+    private boolean hovered = false;
+    private final Set<MouseButton> pressedButtons = EnumSet.noneOf(MouseButton.class);
 
     private final AtomicInteger layoutVersion = new AtomicInteger();
     private IdealSizeEntry latestIdealSize;
@@ -101,6 +109,7 @@ public abstract class Component {
     {
         this.disabled.syncListener().add(disabled -> {
             if (disabled) {
+                this.resetMouseState();
                 if (this.rivet != null && this.rivet.focusedComponent() == this) {
                     this.rivet.focusedComponent(null);
                 }
@@ -131,6 +140,7 @@ public abstract class Component {
             }
             this.removedListener.call(Runnable::run);
             this.onRemovedInternal();
+            this.resetMouseState();
             this.rivet = null;
             this.parent = null;
             this.layoutVersion.incrementAndGet();
@@ -232,6 +242,23 @@ public abstract class Component {
     public final Component disabled(final boolean disabled) {
         this.disabled.set(disabled);
         return this;
+    }
+
+    public final boolean pressed() {
+        return !this.pressedButtons.isEmpty();
+    }
+
+    public final boolean pressed(final MouseButton button) {
+        return this.pressedButtons.contains(button);
+    }
+
+    public final Set<MouseButton> pressedButtons() {
+        return Collections.unmodifiableSet(this.pressedButtons);
+    }
+
+    private void resetMouseState() {
+        this.hovered = false;
+        this.pressedButtons.clear();
     }
 
     public final Rectangle relativeBounds() {
@@ -370,6 +397,7 @@ public abstract class Component {
     public final void onMouseEnter() {
         if (!this.capabilities.mouseHover) return;
         if (this.disabled.get()) return;
+        this.hovered = true;
         this.mouseEnterListener.callVoid(NullaryVoidListener::accept, this::onMouseEnterInternal);
     }
 
@@ -379,6 +407,7 @@ public abstract class Component {
     public final void onMouseLeave() {
         if (!this.capabilities.mouseHover) return;
         if (this.disabled.get()) return;
+        this.hovered = false;
         this.mouseLeaveListener.callVoid(NullaryVoidListener::accept, this::onMouseLeaveInternal);
     }
 
@@ -388,11 +417,14 @@ public abstract class Component {
     public final boolean onMouseDown(final MouseButtonEvent event, final Size size) {
         if (!this.capabilities.mouseInput) return false;
         if (this.disabled.get()) return false;
-        return this.mouseDownListener.callWithReturnValue(
+        boolean handled = this.mouseDownListener.callWithReturnValue(
                 (listener, ctx) -> listener.accept(ctx, event, size),
                 (listener) -> listener.accept(event, size),
                 () -> this.onMouseDownInternal(event, size)
         );
+        // Only handled mouse down events are followed by a mouse up event
+        if (handled && !this.disabled.get() && this.rivet != null) this.pressedButtons.add(event.button());
+        return handled;
     }
 
     protected boolean onMouseDownInternal(final MouseButtonEvent event, final Size size) {
@@ -402,11 +434,15 @@ public abstract class Component {
     public final boolean onMouseUp(final MouseButtonEvent event, final Size size) {
         if (!this.capabilities.mouseInput) return false;
         if (this.disabled.get()) return false;
-        return this.mouseUpListener.callWithReturnValue(
-                (listener, ctx) -> listener.accept(ctx, event, size),
-                (listener) -> listener.accept(event, size),
-                () -> this.onMouseUpInternal(event, size)
-        );
+        try {
+            return this.mouseUpListener.callWithReturnValue(
+                    (listener, ctx) -> listener.accept(ctx, event, size),
+                    (listener) -> listener.accept(event, size),
+                    () -> this.onMouseUpInternal(event, size)
+            );
+        } finally {
+            this.pressedButtons.remove(event.button());
+        }
     }
 
     protected boolean onMouseUpInternal(final MouseButtonEvent event, final Size size) {

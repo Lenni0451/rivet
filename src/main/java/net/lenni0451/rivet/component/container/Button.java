@@ -23,7 +23,6 @@ import net.lenni0451.rivet.theme.ThemeOption;
 import net.lenni0451.rivet.utils.MathUtils;
 
 import java.util.EnumSet;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Consumer;
@@ -65,8 +64,6 @@ public class Button extends Component implements Parent {
     private final ThemeOption<Padding> innerPadding = new ThemeOption<>(this, Theme.Button.INNER_PADDING);
     @Getter
     private final ThemeOption<ClickOn> clickOn = new ThemeOption<>(this, Theme.Button.CLICK_ON);
-    private boolean hovered = false;
-    private final Set<MouseButton> pressed = new HashSet<>();
     private StateTransition<Color, State> backgroundColorTransition;
     private StateTransition<Color, State> outlineColorTransition;
 
@@ -107,10 +104,10 @@ public class Button extends Component implements Parent {
     private State state() {
         if (this.disabled().get()) {
             return State.DISABLED;
-        } else if (!this.pressed.isEmpty()) {
+        } else if (this.handledButtons.stream().anyMatch(this::pressed)) {
             return State.PRESSED;
         } else {
-            return this.hovered ? State.HOVERED : State.NORMAL;
+            return this.hovered() ? State.HOVERED : State.NORMAL;
         }
     }
 
@@ -159,15 +156,11 @@ public class Button extends Component implements Parent {
     @Override
     protected void onRemovedInternal() {
         this.child.setRivet(null, null);
-        this.hovered = false;
-        this.pressed.clear();
     }
 
     @Override
     protected void onDisabledInternal() {
         this.child.disabled(true);
-        this.hovered = false;
-        this.pressed.clear();
     }
 
     @Override
@@ -181,19 +174,8 @@ public class Button extends Component implements Parent {
     }
 
     @Override
-    protected void onMouseEnterInternal() {
-        this.hovered = true;
-    }
-
-    @Override
-    protected void onMouseLeaveInternal() {
-        this.hovered = false;
-    }
-
-    @Override
     protected boolean onMouseDownInternal(final MouseButtonEvent event, final Size size) {
         if (this.handledButtons.contains(event.button())) {
-            this.pressed.add(event.button());
             if (this.clickOn.get().equals(ClickOn.DOWN) || this.clickOn.get().equals(ClickOn.BOTH)) {
                 this.clickListener.call(listener -> listener.onClick(event));
             }
@@ -203,8 +185,7 @@ public class Button extends Component implements Parent {
 
     @Override
     protected boolean onMouseUpInternal(final MouseButtonEvent event, final Size size) {
-        boolean wasPressed = this.pressed.remove(event.button());
-        if (wasPressed && this.hovered && this.handledButtons.contains(event.button()) && (this.clickOn.get().equals(ClickOn.UP) || this.clickOn.get().equals(ClickOn.BOTH))) {
+        if (this.pressed(event.button()) && this.hovered() && this.handledButtons.contains(event.button()) && (this.clickOn.get().equals(ClickOn.UP) || this.clickOn.get().equals(ClickOn.BOTH))) {
             this.clickListener.call(listener -> listener.onClick(event));
         }
         return true;

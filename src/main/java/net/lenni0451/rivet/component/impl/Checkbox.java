@@ -32,7 +32,6 @@ public class Checkbox extends Component {
     @Getter
     private String text;
     private ShapedText shapedText;
-    private boolean hovered = false;
 
     @Getter
     private final ThemeOption<Corners> cornerRadius = new ThemeOption<>(this, Theme.Checkbox.CORNER_RADIUS);
@@ -125,7 +124,7 @@ public class Checkbox extends Component {
     private State state() {
         if (this.disabled().get()) {
             return State.DISABLED;
-        } else if (this.hovered) {
+        } else if (this.hovered()) {
             return State.HOVERED;
         } else {
             return State.INACTIVE;
@@ -164,13 +163,7 @@ public class Checkbox extends Component {
     }
 
     @Override
-    protected void onRemovedInternal() {
-        this.hovered = false;
-    }
-
-    @Override
     protected void onDisabledInternal() {
-        this.onRemovedInternal();
         this.shapeText();
     }
 
@@ -187,18 +180,8 @@ public class Checkbox extends Component {
     }
 
     @Override
-    protected void onMouseEnterInternal() {
-        this.hovered = true;
-    }
-
-    @Override
-    protected void onMouseLeaveInternal() {
-        this.hovered = false;
-    }
-
-    @Override
     protected boolean onMouseUpInternal(final MouseButtonEvent event, final Size size) {
-        if (this.hovered && event.button().equals(MouseButton.LEFT)) {
+        if (this.hovered() && event.button().equals(MouseButton.LEFT)) {
             this.checked.update(checked -> !checked);
         }
         return true;

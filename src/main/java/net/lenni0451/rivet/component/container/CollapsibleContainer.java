@@ -203,7 +203,6 @@ public class CollapsibleContainer extends ParentContainer {
 
 
     private class ClickableHeader extends Container {
-        private boolean hovered = false;
 
         private ClickableHeader(final Component header) {
             super(GridLayout.DEFAULT);
@@ -237,29 +236,6 @@ public class CollapsibleContainer extends ParentContainer {
         }
 
         @Override
-        protected void onRemovedInternal() {
-            super.onRemovedInternal();
-            this.hovered = false;
-        }
-
-        @Override
-        protected void onDisabledInternal() {
-            super.onDisabledInternal();
-            this.hovered = false;
-        }
-
-        @Override
-        protected void onMouseEnterInternal() {
-            this.hovered = true;
-        }
-
-        @Override
-        protected void onMouseLeaveInternal() {
-            super.onMouseLeaveInternal();
-            this.hovered = false;
-        }
-
-        @Override
         protected boolean onMouseDownInternal(final MouseButtonEvent event, final Size size) {
             if (!super.onMouseDownInternal(event, size)) {
                 if (event.button().equals(MouseButton.LEFT)) {
@@ -274,7 +250,7 @@ public class CollapsibleContainer extends ParentContainer {
         @Override
         protected boolean onMouseUpInternal(final MouseButtonEvent event, final Size size) {
             if (!super.onMouseUpInternal(event, size)) {
-                if (this.hovered && event.button().equals(MouseButton.LEFT)) {
+                if (this.hovered() && event.button().equals(MouseButton.LEFT)) {
                     if (CollapsibleContainer.this.collapseOn.get().equals(ClickOn.UP) || CollapsibleContainer.this.collapseOn.get().equals(ClickOn.BOTH)) {
                         CollapsibleContainer.this.collapsed.update(c -> !c);
                     }
