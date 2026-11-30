@@ -160,6 +160,7 @@ public class TextArea extends Component {
     public TextArea(final String text) {
         this.text(text);
 
+        this.acceptsTextInput().set(true);
         this.positionUpdateListener().add(new PositionUpdateListener(() -> this.focused, this::updateInputPosition));
     }
 
@@ -522,7 +523,6 @@ public class TextArea extends Component {
     @Override
     protected void onFocusGainedInternal() {
         this.focused = true;
-        this.rivet().backend().textInput().start();
         this.updateInputPosition(this.absoluteBounds());
         this.scrollCursorIntoView();
     }
@@ -531,7 +531,6 @@ public class TextArea extends Component {
     protected void onFocusLostInternal() {
         this.selection = this.cursor;
         this.focused = false;
-        this.rivet().backend().textInput().stop();
     }
 
     @Override

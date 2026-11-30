@@ -123,6 +123,7 @@ public class TextField extends Component {
     public TextField(final String text) {
         this.text(text);
 
+        this.acceptsTextInput().set(true);
         this.positionUpdateListener().add(new PositionUpdateListener(() -> this.focused, this::updateInputPosition));
     }
 
@@ -327,7 +328,6 @@ public class TextField extends Component {
     @Override
     protected void onFocusGainedInternal() {
         this.focused = true;
-        this.rivet().backend().textInput().start();
         this.updateInputPosition(this.absoluteBounds());
     }
 
@@ -335,7 +335,6 @@ public class TextField extends Component {
     protected void onFocusLostInternal() {
         this.selection = this.cursor;
         this.focused = false;
-        this.rivet().backend().textInput().stop();
     }
 
     @Override

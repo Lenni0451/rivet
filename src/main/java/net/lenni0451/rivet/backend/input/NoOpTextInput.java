@@ -21,6 +21,10 @@ public class NoOpTextInput implements TextInput {
     }
 
     @Override
+    public void clear() {
+    }
+
+    @Override
     public void area(final Rectangle rectangle) {
     }
 

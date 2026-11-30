@@ -59,6 +59,9 @@ public class ElementParserBuilder<T> {
         if (attributeFilter.test(XmlConstants.ATTRIBUTE_DISABLED)) {
             builder.attribute(XmlConstants.ATTRIBUTE_DISABLED, boolean.class, Component::disabled);
         }
+        if (attributeFilter.test(XmlConstants.ATTRIBUTE_ACCEPTS_TEXT_INPUT)) {
+            builder.attribute(XmlConstants.ATTRIBUTE_ACCEPTS_TEXT_INPUT, boolean.class, (component, accepts) -> component.acceptsTextInput().set(accepts));
+        }
         return builder;
     }
 

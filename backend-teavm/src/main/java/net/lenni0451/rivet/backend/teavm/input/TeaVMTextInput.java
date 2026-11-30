@@ -42,6 +42,11 @@ public class TeaVMTextInput implements TextInput {
     }
 
     @Override
+    public void clear() {
+        this.textArea.setValue("");
+    }
+
+    @Override
     public void area(final Rectangle rectangle) {
         Rectangle css = this.toCssRect.apply(rectangle);
         CSSStyleDeclaration style = this.textArea.getStyle();

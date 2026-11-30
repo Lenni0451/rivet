@@ -3,6 +3,7 @@ package net.lenni0451.rivet;
 import lombok.Getter;
 import lombok.experimental.Accessors;
 import net.lenni0451.rivet.backend.Backend;
+import net.lenni0451.rivet.backend.input.TextInput;
 import net.lenni0451.rivet.backend.render.Renderer;
 import net.lenni0451.rivet.component.Component;
 import net.lenni0451.rivet.component.container.Container;
@@ -48,6 +49,7 @@ public final class Rivet {
     private final WindowScale scale = new WindowScale(this::invalidateLayouts);
     @Getter
     private Component focusedComponent;
+    private Component textInputOwner;
     @Getter
     private Theme theme;
     @Getter
@@ -149,11 +151,30 @@ public final class Rivet {
                         this.focusedComponent.onFocusLost();
                     }
                     this.focusedComponent = component;
+                    this.updateTextInput();
                     if (component != null) {
                         component.onFocusGained();
                     }
                 }
         );
+        return this;
+    }
+
+    public Rivet updateTextInput() {
+        Component owner = this.focusedComponent;
+        while (owner != null && !owner.acceptsTextInput().get()) {
+            owner = owner.parent() instanceof Component parent ? parent : null;
+        }
+
+        TextInput textInput = this.backend.textInput();
+        if (owner == null) {
+            if (textInput.active()) textInput.stop();
+        } else if (!textInput.active()) {
+            textInput.start();
+        } else if (owner != this.textInputOwner) {
+            textInput.clear();
+        }
+        this.textInputOwner = owner;
         return this;
     }
 

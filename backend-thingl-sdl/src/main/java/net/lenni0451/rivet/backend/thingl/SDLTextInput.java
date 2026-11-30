@@ -31,6 +31,13 @@ public class SDLTextInput implements TextInput {
     }
 
     @Override
+    public void clear() {
+        if (SDLKeyboard.SDL_TextInputActive(this.window)) {
+            SdlException.check(SDLKeyboard.SDL_ClearComposition(this.window), "Failed to clear text input");
+        }
+    }
+
+    @Override
     public void area(final Rectangle rectangle) {
         try (MemoryStack stack = MemoryStack.stackPush()) {
             Rectangle windowRect = this.toWindowRect.apply(rectangle);

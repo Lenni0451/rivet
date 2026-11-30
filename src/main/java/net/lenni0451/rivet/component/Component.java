@@ -48,6 +48,8 @@ public abstract class Component {
     private Capabilities capabilities = new Capabilities();
     @Getter
     private final BooleanProperty disabled = new BooleanProperty(false);
+    @Getter
+    private final BooleanProperty acceptsTextInput = new BooleanProperty(false);
 
     private final AtomicInteger layoutVersion = new AtomicInteger();
     private IdealSizeEntry latestIdealSize;
@@ -107,6 +109,11 @@ public abstract class Component {
             } else {
                 this.enabledListener.call(Runnable::run);
                 this.onEnabledInternal();
+            }
+        });
+        this.acceptsTextInput.syncListener().add(accepts -> {
+            if (this.rivet != null) {
+                this.rivet.updateTextInput();
             }
         });
     }

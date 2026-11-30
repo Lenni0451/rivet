@@ -8,6 +8,8 @@ public interface TextInput {
 
     void stop();
 
+    void clear();
+
     void area(final Rectangle rectangle);
 
     boolean active();

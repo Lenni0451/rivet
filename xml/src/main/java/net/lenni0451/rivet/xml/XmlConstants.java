@@ -37,6 +37,7 @@ public class XmlConstants {
     public static final String ATTRIBUTE_MAX_SIZE = "maxSize";
     public static final String ATTRIBUTE_FIXED_SIZE = "fixedSize";
     public static final String ATTRIBUTE_DISABLED = "disabled";
+    public static final String ATTRIBUTE_ACCEPTS_TEXT_INPUT = "acceptsTextInput";
 
     // Slot Defaults
     public static final String DEFAULT_SLOT_NAME = "default";
