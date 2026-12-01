@@ -16,7 +16,6 @@ public class DynamicListContainer<E> extends ReorderableContainer {
     private final Function<E, Component> componentFactory;
     private final IdentityHashMap<E, Component> componentCache = new IdentityHashMap<>();
     private final List<E> lastSeenList = new ArrayList<>();
-    private final Runnable updateListener;
 
     private final IdentityHashMap<Component, Integer> orderMap = new IdentityHashMap<>();
     private final Comparator<Component> orderComparator = Comparator.comparingInt(c -> this.orderMap.getOrDefault(c, 0));
@@ -40,12 +39,12 @@ public class DynamicListContainer<E> extends ReorderableContainer {
         super(layout, strategy, dropFilter);
         this.listSupplier = listSupplier;
         this.componentFactory = componentFactory;
-        this.updateListener = () -> {
+        this.frameListener().add(() -> {
             List<E> currentList = this.listSupplier.get();
             if (this.childrenDirty || !this.isSame(currentList, this.lastSeenList)) {
                 this.invalidateLayout();
             }
-        };
+        });
         this.childChangedListener().add(() -> {
             if (!this.internalChange) {
                 this.childrenDirty = true;
@@ -72,18 +71,6 @@ public class DynamicListContainer<E> extends ReorderableContainer {
             }
         }
         return this;
-    }
-
-    @Override
-    protected void onAddedInternal() {
-        super.onAddedInternal();
-        this.rivet().renderListener().add(this.updateListener);
-    }
-
-    @Override
-    protected void onRemovedInternal() {
-        super.onRemovedInternal();
-        this.rivet().renderListener().remove(this.updateListener);
     }
 
     @Override

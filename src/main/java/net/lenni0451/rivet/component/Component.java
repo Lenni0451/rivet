@@ -105,6 +105,13 @@ public abstract class Component {
     private final ListenerList<NullaryVoidListener> dragLeaveListener = new ListenerList<>();
     @Getter
     private final ListenerList<PositionUpdateListener> positionUpdateListener = new ListenerList<>();
+    @Getter
+    private final ListenerList<Runnable> frameListener = new ListenerList<>(empty -> this.updateFrameTask());
+    private final Runnable frameTask = () -> {
+        if (this.rivet == null) return;
+        this.frameListener.call(Runnable::run);
+    };
+    private boolean frameTaskRegistered = false;
 
     {
         this.disabled.syncListener().add(disabled -> {
@@ -141,6 +148,7 @@ public abstract class Component {
             this.removedListener.call(Runnable::run);
             this.onRemovedInternal();
             this.resetMouseState();
+            this.unregisterFrameTask();
             this.rivet = null;
             this.parent = null;
             this.layoutVersion.incrementAndGet();
@@ -160,6 +168,7 @@ public abstract class Component {
             for (PositionUpdateListener listener : this.positionUpdateListener.listeners()) {
                 listener.lastPosition = null;
             }
+            this.updateFrameTask();
             this.addedListener.call(Runnable::run);
             this.onAddedInternal();
         }
@@ -315,6 +324,24 @@ public abstract class Component {
             for (Component child : self.children()) {
                 child.invalidateLayoutTree();
             }
+        }
+    }
+
+    private void updateFrameTask() {
+        if (this.rivet == null) return;
+        boolean shouldRegister = !this.frameListener.isEmpty();
+        if (shouldRegister && !this.frameTaskRegistered) {
+            this.rivet.renderListener().add(this.frameTask);
+            this.frameTaskRegistered = true;
+        } else if (!shouldRegister && this.frameTaskRegistered) {
+            this.unregisterFrameTask();
+        }
+    }
+
+    private void unregisterFrameTask() {
+        if (this.frameTaskRegistered) {
+            this.rivet.renderListener().remove(this.frameTask);
+            this.frameTaskRegistered = false;
         }
     }
 
