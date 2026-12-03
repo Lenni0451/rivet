@@ -87,7 +87,7 @@ public final class PrePostListenerList<PRE, POST> {
         }
     }
 
-    public <R> R callWithReturnValue(final BiConsumer<PRE, ReturnableMethodContext<R>> preInvoker, final Consumer<POST> postInvoker, final Supplier<R> code) {
+    public <R> R callWithReturnValue(final BiConsumer<PRE, ReturnableMethodContext<R>> preInvoker, final BiConsumer<POST, R> postInvoker, final Supplier<R> code) {
         if (this.isEmpty()) {
             return code.get();
         }
@@ -104,7 +104,7 @@ public final class PrePostListenerList<PRE, POST> {
         } else {
             R returnValue = code.get();
             for (POST postListener : this.postListeners) {
-                postInvoker.accept(postListener);
+                postInvoker.accept(postListener, returnValue);
             }
             return returnValue;
         }

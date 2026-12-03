@@ -13,6 +13,7 @@ import net.lenni0451.rivet.event.PrePostListenerList;
 import net.lenni0451.rivet.event.listener.BiReturnableListener;
 import net.lenni0451.rivet.event.listener.NullaryVoidListener;
 import net.lenni0451.rivet.event.listener.ReturnableListener;
+import net.lenni0451.rivet.event.listener.TriConsumer;
 import net.lenni0451.rivet.input.keyboard.CharEvent;
 import net.lenni0451.rivet.input.keyboard.KeyEvent;
 import net.lenni0451.rivet.input.mouse.MouseButton;
@@ -80,23 +81,23 @@ public abstract class Component {
     @Getter
     private final PrePostListenerList<NullaryVoidListener, Runnable> focusLostListener = new PrePostListenerList<>();
     @Getter
-    private final PrePostListenerList<ReturnableListener<Boolean, KeyEvent>, Consumer<KeyEvent>> keyDownListener = new PrePostListenerList<>();
+    private final PrePostListenerList<ReturnableListener<Boolean, KeyEvent>, BiConsumer<KeyEvent, Boolean>> keyDownListener = new PrePostListenerList<>();
     @Getter
-    private final PrePostListenerList<ReturnableListener<Boolean, KeyEvent>, Consumer<KeyEvent>> keyUpListener = new PrePostListenerList<>();
+    private final PrePostListenerList<ReturnableListener<Boolean, KeyEvent>, BiConsumer<KeyEvent, Boolean>> keyUpListener = new PrePostListenerList<>();
     @Getter
-    private final PrePostListenerList<ReturnableListener<Boolean, CharEvent>, Consumer<CharEvent>> charTypedListener = new PrePostListenerList<>();
+    private final PrePostListenerList<ReturnableListener<Boolean, CharEvent>, BiConsumer<CharEvent, Boolean>> charTypedListener = new PrePostListenerList<>();
     @Getter
     private final ListenerList<NullaryVoidListener> mouseEnterListener = new ListenerList<>();
     @Getter
     private final ListenerList<NullaryVoidListener> mouseLeaveListener = new ListenerList<>();
     @Getter
-    private final PrePostListenerList<BiReturnableListener<Boolean, MouseButtonEvent, Size>, BiConsumer<MouseButtonEvent, Size>> mouseDownListener = new PrePostListenerList<>();
+    private final PrePostListenerList<BiReturnableListener<Boolean, MouseButtonEvent, Size>, TriConsumer<MouseButtonEvent, Size, Boolean>> mouseDownListener = new PrePostListenerList<>();
     @Getter
-    private final PrePostListenerList<BiReturnableListener<Boolean, MouseButtonEvent, Size>, BiConsumer<MouseButtonEvent, Size>> mouseUpListener = new PrePostListenerList<>();
+    private final PrePostListenerList<BiReturnableListener<Boolean, MouseButtonEvent, Size>, TriConsumer<MouseButtonEvent, Size, Boolean>> mouseUpListener = new PrePostListenerList<>();
     @Getter
-    private final PrePostListenerList<BiReturnableListener<Boolean, MouseMoveEvent, Size>, BiConsumer<MouseMoveEvent, Size>> mouseMoveListener = new PrePostListenerList<>();
+    private final PrePostListenerList<BiReturnableListener<Boolean, MouseMoveEvent, Size>, TriConsumer<MouseMoveEvent, Size, Boolean>> mouseMoveListener = new PrePostListenerList<>();
     @Getter
-    private final PrePostListenerList<BiReturnableListener<Boolean, MouseScrollEvent, Size>, BiConsumer<MouseScrollEvent, Size>> mouseScrollListener = new PrePostListenerList<>();
+    private final PrePostListenerList<BiReturnableListener<Boolean, MouseScrollEvent, Size>, TriConsumer<MouseScrollEvent, Size, Boolean>> mouseScrollListener = new PrePostListenerList<>();
     @Getter
     private final ListenerList<BiReturnableListener<Boolean, DropEvent, Size>> dropListener = new ListenerList<>();
     @Getter
@@ -384,7 +385,7 @@ public abstract class Component {
         if (this.disabled.get()) return false;
         return this.keyDownListener.callWithReturnValue(
                 (listener, ctx) -> listener.accept(ctx, event),
-                listener -> listener.accept(event),
+                (listener, handled) -> listener.accept(event, handled),
                 () -> this.onKeyDownInternal(event)
         );
     }
@@ -398,7 +399,7 @@ public abstract class Component {
         if (this.disabled.get()) return false;
         return this.keyUpListener.callWithReturnValue(
                 (listener, ctx) -> listener.accept(ctx, event),
-                listener -> listener.accept(event),
+                (listener, handled) -> listener.accept(event, handled),
                 () -> this.onKeyUpInternal(event)
         );
     }
@@ -412,7 +413,7 @@ public abstract class Component {
         if (this.disabled.get()) return false;
         return this.charTypedListener.callWithReturnValue(
                 (listener, ctx) -> listener.accept(ctx, event),
-                listener -> listener.accept(event),
+                (listener, handled) -> listener.accept(event, handled),
                 () -> this.onCharTypedInternal(event)
         );
     }
@@ -446,7 +447,7 @@ public abstract class Component {
         if (this.disabled.get()) return false;
         boolean handled = this.mouseDownListener.callWithReturnValue(
                 (listener, ctx) -> listener.accept(ctx, event, size),
-                (listener) -> listener.accept(event, size),
+                (listener, returnValue) -> listener.accept(event, size, returnValue),
                 () -> this.onMouseDownInternal(event, size)
         );
         // Only handled mouse down events are followed by a mouse up event
@@ -464,7 +465,7 @@ public abstract class Component {
         try {
             return this.mouseUpListener.callWithReturnValue(
                     (listener, ctx) -> listener.accept(ctx, event, size),
-                    (listener) -> listener.accept(event, size),
+                    (listener, handled) -> listener.accept(event, size, handled),
                     () -> this.onMouseUpInternal(event, size)
             );
         } finally {
@@ -481,7 +482,7 @@ public abstract class Component {
         if (this.disabled.get()) return false;
         return this.mouseMoveListener.callWithReturnValue(
                 (listener, ctx) -> listener.accept(ctx, event, size),
-                (listener) -> listener.accept(event, size),
+                (listener, handled) -> listener.accept(event, size, handled),
                 () -> this.onMouseMoveInternal(event, size)
         );
     }
@@ -495,7 +496,7 @@ public abstract class Component {
         if (this.disabled.get()) return false;
         return this.mouseScrollListener.callWithReturnValue(
                 (listener, ctx) -> listener.accept(ctx, event, size),
-                (listener) -> listener.accept(event, size),
+                (listener, handled) -> listener.accept(event, size, handled),
                 () -> this.onMouseScrollInternal(event, size)
         );
     }

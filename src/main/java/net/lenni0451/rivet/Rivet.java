@@ -32,6 +32,7 @@ import net.lenni0451.rivet.utils.ContainerMouseHandler;
 
 import java.util.List;
 import java.util.Set;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
 @Accessors(fluent = true, chain = true, makeFinal = true)
@@ -60,23 +61,23 @@ public final class Rivet {
     @Getter
     private final PrePostListenerList<BiVoidListener<Component, Component>, Consumer<Component>> focusChangeListener = new PrePostListenerList<>();
     @Getter
-    private final PrePostListenerList<ReturnableListener<Boolean, KeyEvent>, Consumer<KeyEvent>> keyDownListener = new PrePostListenerList<>();
+    private final PrePostListenerList<ReturnableListener<Boolean, KeyEvent>, BiConsumer<KeyEvent, Boolean>> keyDownListener = new PrePostListenerList<>();
     @Getter
-    private final PrePostListenerList<ReturnableListener<Boolean, KeyEvent>, Consumer<KeyEvent>> keyUpListener = new PrePostListenerList<>();
+    private final PrePostListenerList<ReturnableListener<Boolean, KeyEvent>, BiConsumer<KeyEvent, Boolean>> keyUpListener = new PrePostListenerList<>();
     @Getter
-    private final PrePostListenerList<ReturnableListener<Boolean, CharEvent>, Consumer<CharEvent>> charTypedListener = new PrePostListenerList<>();
+    private final PrePostListenerList<ReturnableListener<Boolean, CharEvent>, BiConsumer<CharEvent, Boolean>> charTypedListener = new PrePostListenerList<>();
     @Getter
-    private final PrePostListenerList<ReturnableListener<Boolean, MouseButtonEvent>, Consumer<MouseButtonEvent>> mouseDownListener = new PrePostListenerList<>();
+    private final PrePostListenerList<ReturnableListener<Boolean, MouseButtonEvent>, BiConsumer<MouseButtonEvent, Boolean>> mouseDownListener = new PrePostListenerList<>();
     @Getter
-    private final PrePostListenerList<ReturnableListener<Boolean, MouseButtonEvent>, Consumer<MouseButtonEvent>> mouseUpListener = new PrePostListenerList<>();
+    private final PrePostListenerList<ReturnableListener<Boolean, MouseButtonEvent>, BiConsumer<MouseButtonEvent, Boolean>> mouseUpListener = new PrePostListenerList<>();
     @Getter
-    private final PrePostListenerList<ReturnableListener<Boolean, MouseMoveEvent>, Consumer<MouseMoveEvent>> mouseMoveListener = new PrePostListenerList<>();
+    private final PrePostListenerList<ReturnableListener<Boolean, MouseMoveEvent>, BiConsumer<MouseMoveEvent, Boolean>> mouseMoveListener = new PrePostListenerList<>();
     @Getter
-    private final PrePostListenerList<ReturnableListener<Boolean, MouseScrollEvent>, Consumer<MouseScrollEvent>> mouseScrollListener = new PrePostListenerList<>();
+    private final PrePostListenerList<ReturnableListener<Boolean, MouseScrollEvent>, BiConsumer<MouseScrollEvent, Boolean>> mouseScrollListener = new PrePostListenerList<>();
     @Getter
-    private final PrePostListenerList<ReturnableListener<Boolean, DropEvent>, Consumer<DropEvent>> dropListener = new PrePostListenerList<>();
+    private final PrePostListenerList<ReturnableListener<Boolean, DropEvent>, BiConsumer<DropEvent, Boolean>> dropListener = new PrePostListenerList<>();
     @Getter
-    private final PrePostListenerList<ReturnableListener<Boolean, DragOverEvent>, Consumer<DragOverEvent>> dragOverListener = new PrePostListenerList<>();
+    private final PrePostListenerList<ReturnableListener<Boolean, DragOverEvent>, BiConsumer<DragOverEvent, Boolean>> dragOverListener = new PrePostListenerList<>();
     @Getter
     private final ListenerList<NullaryVoidListener> dragLeaveListener = new ListenerList<>();
     @Getter
@@ -231,7 +232,7 @@ public final class Rivet {
     public boolean onKeyDown(final KeyEvent event) {
         return this.keyDownListener.<Boolean>callWithReturnValue(
                 (listener, ctx) -> listener.accept(ctx, event),
-                listener -> listener.accept(event),
+                (listener, handled) -> listener.accept(event, handled),
                 () -> {
                     if (this.focusedComponent != null) {
                         Component current = this.focusedComponent;
@@ -252,7 +253,7 @@ public final class Rivet {
     public boolean onKeyUp(final KeyEvent event) {
         return this.keyUpListener.<Boolean>callWithReturnValue(
                 (listener, ctx) -> listener.accept(ctx, event),
-                listener -> listener.accept(event),
+                (listener, handled) -> listener.accept(event, handled),
                 () -> {
                     if (this.focusedComponent != null) {
                         Component current = this.focusedComponent;
@@ -274,7 +275,7 @@ public final class Rivet {
         if (!this.backend.textInput().active()) return false;
         return this.charTypedListener.<Boolean>callWithReturnValue(
                 (listener, ctx) -> listener.accept(ctx, event),
-                listener -> listener.accept(event),
+                (listener, handled) -> listener.accept(event, handled),
                 () -> {
                     if (this.focusedComponent != null) {
                         Component current = this.focusedComponent;
@@ -303,7 +304,7 @@ public final class Rivet {
         MouseButtonEvent scaledEvent = event.withX(x).withY(y);
         return this.mouseDownListener.<Boolean>callWithReturnValue(
                 (listener, ctx) -> listener.accept(ctx, scaledEvent),
-                listener -> listener.accept(scaledEvent),
+                (listener, handled) -> listener.accept(scaledEvent, handled),
                 () -> this.mouseHandler.onMouseDown(this, scaledEvent, this.scaledSize()).handled()
         );
     }
@@ -321,7 +322,7 @@ public final class Rivet {
         MouseButtonEvent scaledEvent = event.withX(x).withY(y);
         return this.mouseUpListener.<Boolean>callWithReturnValue(
                 (listener, ctx) -> listener.accept(ctx, scaledEvent),
-                listener -> listener.accept(scaledEvent),
+                (listener, handled) -> listener.accept(scaledEvent, handled),
                 () -> {
                     boolean dragHandled = this.dragAndDropManager.onMouseUp(scaledEvent, this.layers::interactableLayers);
                     boolean mouseHandled = this.mouseHandler.onMouseUp(this, scaledEvent, this.scaledSize()).handled();
@@ -339,7 +340,7 @@ public final class Rivet {
         MouseMoveEvent scaledEvent = event.withX(x).withY(y);
         return this.mouseMoveListener.<Boolean>callWithReturnValue(
                 (listener, ctx) -> listener.accept(ctx, scaledEvent),
-                listener -> listener.accept(scaledEvent),
+                (listener, handled) -> listener.accept(scaledEvent, handled),
                 () -> {
                     boolean dragHandled = this.dragAndDropManager.onMouseMove(scaledEvent, this.layers::interactableLayers);
                     boolean mouseHandled = this.mouseHandler.onMouseMove(scaledEvent, this.scaledSize()).handled();
@@ -359,7 +360,7 @@ public final class Rivet {
         MouseScrollEvent scaledEvent = event.withX(x).withY(y);
         return this.mouseScrollListener.<Boolean>callWithReturnValue(
                 (listener, ctx) -> listener.accept(ctx, scaledEvent),
-                listener -> listener.accept(scaledEvent),
+                (listener, handled) -> listener.accept(scaledEvent, handled),
                 () -> this.mouseHandler.onMouseScroll(scaledEvent, this.scaledSize()).handled()
         );
     }
@@ -381,7 +382,7 @@ public final class Rivet {
         DropEvent scaledEvent = event.withX(x).withY(y);
         return this.dropListener.<Boolean>callWithReturnValue(
                 (listener, ctx) -> listener.accept(ctx, scaledEvent),
-                listener -> listener.accept(scaledEvent),
+                (listener, handled) -> listener.accept(scaledEvent, handled),
                 () -> this.dragAndDropManager.onDrop(scaledEvent, this.layers::interactableLayers)
         );
     }
@@ -403,7 +404,7 @@ public final class Rivet {
         DragOverEvent scaledEvent = event.withX(x).withY(y);
         return this.dragOverListener.<Boolean>callWithReturnValue(
                 (listener, ctx) -> listener.accept(ctx, scaledEvent),
-                listener -> listener.accept(scaledEvent),
+                (listener, handled) -> listener.accept(scaledEvent, handled),
                 () -> this.dragAndDropManager.onDragOver(scaledEvent, this.layers::interactableLayers)
         );
     }
