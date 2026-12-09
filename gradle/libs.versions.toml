@@ -7,7 +7,7 @@ teavm = "0.17.1"
 findbugs = { module = "com.google.code.findbugs:jsr305", version = "3.0.2" }
 jetbrainsAnnotations = { module = "org.jetbrains:annotations", version = "26.1.0" }
 lombok = { module = "org.projectlombok:lombok", version = "1.18.48" }
-thingl = { module = "net.raphimc:thingl", version = "0.2.0-20261015.150508-14" }
+thingl = { module = "net.raphimc:thingl", version = "0.2.0-20261209.224534-15" }
 earcut4j = { module = "org.maplibre:earcut4j", version = "3.0.0" }
 
 commons-core = { module = "net.lenni0451.commons:core", version.ref = "commons" }
