@@ -16,6 +16,10 @@ public interface Font {
 
     Font derive(final int size);
 
+    default Font deriveScaled(final float scale) {
+        return this.derive(Math.round(this.size() * scale));
+    }
+
     ShapedText shapeText(final String text, final Color color);
 
     default ShapedText shapeText(final TextSection section) {

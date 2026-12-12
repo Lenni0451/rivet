@@ -33,6 +33,22 @@ public record Size(float width, float height) {
         return this.minus(padding.horizontal(), padding.vertical());
     }
 
+    public Size multiply(final float factor) {
+        return this.multiply(factor, factor);
+    }
+
+    public Size multiply(final float xFactor, final float yFactor) {
+        return new Size(this.width * xFactor, this.height * yFactor);
+    }
+
+    public Size divide(final float factor) {
+        return this.divide(factor, factor);
+    }
+
+    public Size divide(final float xFactor, final float yFactor) {
+        return new Size(this.width / xFactor, this.height / yFactor);
+    }
+
     public Size max(final Size other) {
         return this.max(other.width, other.height);
     }

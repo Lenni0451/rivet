@@ -25,6 +25,11 @@ public class AWTFont implements Font {
 
     public static final FontRenderContext CONTEXT = new FontRenderContext(null, true, true);
 
+    public static AWTFont defaultFont() {
+        return new AWTFont(new java.awt.Font(null));
+    }
+
+
     private final java.awt.Font font;
     private final List<java.awt.Font> fonts;
     private final LineMetrics lineMetrics;
