@@ -46,6 +46,7 @@ public class DynamicListContainerParser implements XmlParser<DynamicListContaine
                 }
             })
             .attribute("markerColor", Color.class, ReorderableContainer::markerColor)
+            .attribute("itemEquality", DynamicListContainer.ItemEquality.class, DynamicListContainer::itemEquality)
             .build();
 
     @Override

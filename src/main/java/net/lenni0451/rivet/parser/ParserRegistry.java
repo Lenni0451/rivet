@@ -4,6 +4,7 @@ import net.lenni0451.commons.animation.easing.EasingFunction;
 import net.lenni0451.commons.color.Color;
 import net.lenni0451.rivet.animation.AnimationConfig;
 import net.lenni0451.rivet.animation.DynamicAnimationConfig;
+import net.lenni0451.rivet.component.container.DynamicListContainer;
 import net.lenni0451.rivet.math.*;
 import net.lenni0451.rivet.parser.impl.*;
 import net.lenni0451.rivet.text.diagnostic.UnderlineStyle;
@@ -34,6 +35,7 @@ public final class ParserRegistry {
         registry.register(AnimationConfig.class, new AnimationConfigParser());
         registry.register(DynamicAnimationConfig.class, new DynamicAnimationConfigParser());
         registry.register(UnderlineStyle.class, new UnderlineStyleParser());
+        registry.register(DynamicListContainer.ItemEquality.class, new ItemEqualityParser());
         return registry;
     }
 
